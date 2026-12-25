@@ -55,22 +55,24 @@ function mergeWithDefaults(raw: Partial<AppState>): AppState {
   };
 }
 
-export function loadAppState(): AppState {
+export function loadAccountState(accountId: string, includeDemoOnCreate = false): AppState {
+  const key = accountId ? `myLiFEOS-data-${accountId}` : STORAGE_KEY;
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(key);
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<AppState>;
       return mergeWithDefaults(parsed);
     }
   } catch {
-    // fall through to seed
+    // fall through
   }
-  return createSeedState(true);
+  return createSeedState(includeDemoOnCreate);
 }
 
-export function saveAppState(state: AppState): { ok: boolean; error?: string } {
+export function saveAccountState(accountId: string, state: AppState): { ok: boolean; error?: string } {
+  const key = accountId ? `myLiFEOS-data-${accountId}` : STORAGE_KEY;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(key, JSON.stringify(state));
     return { ok: true };
   } catch (err) {
     const message = err instanceof DOMException && err.name === 'QuotaExceededError'
@@ -78,6 +80,14 @@ export function saveAppState(state: AppState): { ok: boolean; error?: string } {
       : 'Gagal menyimpan data ke penyimpanan lokal.';
     return { ok: false, error: message };
   }
+}
+
+export function loadAppState(): AppState {
+  return loadAccountState('', true);
+}
+
+export function saveAppState(state: AppState): { ok: boolean; error?: string } {
+  return saveAccountState('', state);
 }
 
 export function detectLegacyV1(): boolean {

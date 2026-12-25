@@ -1,15 +1,30 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BarChart3,
   BookOpen,
   Clock,
   Grid2x2,
   Home,
+  LogOut,
   Moon,
+  ShieldCheck,
   Sun,
 } from 'lucide-react';
+import {
+  clearActiveSession,
+  deleteAccountPermanently,
+  getAccountById,
+  getActiveSession,
+  loadActiveAccountAppState,
+  touchActiveSession,
+  updateAccountMeta,
+} from './auth/store';
+import type { AccountRecord, SessionRecord } from './auth/types';
+import { OfflineBanner, PWAInstallButton } from './components/PWAInstallButton';
 import { Toast } from './components/UI';
 import { createSeedState } from './data/defaults';
+import { AccountSettingsPage } from './pages/AccountSettingsPage';
+import { AuthScreen } from './pages/AuthPages';
 import { HomePage } from './pages/HomePage';
 import { JarsPage } from './pages/JarsPage';
 import { JournalPage } from './pages/JournalPage';
@@ -47,8 +62,8 @@ import type {
   TaskItem,
   UserProfile,
 } from './types';
-import { clearAllMedia, getMedia, saveMedia } from './utils/idb';
-import { loadAppState, migrateLegacyV1IntoState, saveAppState, stripAllDemoData } from './utils/storage';
+import { clearAllMedia, getMedia, saveMedia, setMediaNamespace } from './utils/idb';
+import { migrateLegacyV1IntoState, saveAccountState, stripAllDemoData } from './utils/storage';
 import { activeElapsedMs, todayISO, uid } from './utils/time';
 
 const PRIMARY_NAV: { id: RoutePage; label: string; icon: typeof Home }[] = [
@@ -60,23 +75,143 @@ const PRIMARY_NAV: { id: RoutePage; label: string; icon: typeof Home }[] = [
 ];
 
 export default function App() {
-  const [state, setState] = useState<AppState>(() => loadAppState());
-  const [page, setPage] = useState<RoutePage>('home');
+  const [toast, setToast] = useState<string | null>(null);
+  const showToast = useCallback((msg: string) => setToast(msg), []);
+
+  const [auth, setAuth] = useState<{
+    account: AccountRecord | null;
+    lockedAccount: AccountRecord | null;
+    resumePage: RoutePage;
+  }>(() => {
+    const sess = getActiveSession();
+    if (sess) {
+      const acc = getAccountById(sess.accountId);
+      if (acc) {
+        if (acc.autoLockMinutes > 0 && Date.now() - sess.lastActiveAt > acc.autoLockMinutes * 60_000) {
+          return { account: null, lockedAccount: acc, resumePage: 'home' };
+        }
+        setMediaNamespace(acc.id);
+        return { account: acc, lockedAccount: null, resumePage: 'home' };
+      }
+      clearActiveSession();
+    }
+    return { account: null, lockedAccount: null, resumePage: 'home' };
+  });
+
+  const handleAuthenticated = useCallback(
+    (account: AccountRecord, _session: SessionRecord) => {
+      setMediaNamespace(account.id);
+      setAuth((prev) => ({
+        account,
+        lockedAccount: null,
+        resumePage: prev.lockedAccount?.id === account.id ? prev.resumePage : 'home',
+      }));
+      showToast(`Selamat datang, ${account.nickname || account.username}!`);
+    },
+    [showToast]
+  );
+
+  const handleLock = useCallback(
+    (account: AccountRecord, currentPage: RoutePage) => {
+      setAuth({ account: null, lockedAccount: account, resumePage: currentPage });
+      showToast('Sesi dikunci otomatis untuk menjaga privasi.');
+    },
+    [showToast]
+  );
+
+  const handleLogout = useCallback(() => {
+    clearActiveSession();
+    setMediaNamespace('default');
+    setAuth({ account: null, lockedAccount: null, resumePage: 'home' });
+    showToast('Kamu telah logout.');
+  }, [showToast]);
+
+  const handleDeleteAccount = useCallback(
+    async (accountId: string, isDemo?: boolean) => {
+      await deleteAccountPermanently(accountId);
+      setMediaNamespace('default');
+      setAuth({ account: null, lockedAccount: null, resumePage: 'home' });
+      showToast(isDemo ? 'Akun demo telah dihapus permanen.' : 'Akun dan seluruh datanya telah dihapus.');
+    },
+    [showToast]
+  );
+
+  const handleAccountUpdated = useCallback((updated: AccountRecord) => {
+    setAuth((prev) =>
+      prev.account?.id === updated.id ? { ...prev, account: updated } : prev
+    );
+  }, []);
+
+  if (!auth.account) {
+    return (
+      <>
+        <AuthScreen
+          lockedAccount={auth.lockedAccount}
+          onAuthenticated={handleAuthenticated}
+          onToast={showToast}
+        />
+        <OfflineBanner />
+        <Toast message={toast} onClose={() => setToast(null)} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <AuthenticatedApp
+        key={auth.account.id}
+        account={auth.account}
+        initialPage={auth.resumePage}
+        onAccountUpdated={handleAccountUpdated}
+        onLock={handleLock}
+        onLogout={handleLogout}
+        onDeleteAccount={handleDeleteAccount}
+        showToast={showToast}
+      />
+      <OfflineBanner />
+      <Toast message={toast} onClose={() => setToast(null)} />
+    </>
+  );
+}
+
+interface AuthenticatedAppProps {
+  account: AccountRecord;
+  initialPage: RoutePage;
+  onAccountUpdated: (updated: AccountRecord) => void;
+  onLock: (account: AccountRecord, currentPage: RoutePage) => void;
+  onLogout: () => void;
+  onDeleteAccount: (accountId: string, isDemo?: boolean) => void;
+  showToast: (msg: string) => void;
+}
+
+function AuthenticatedApp({
+  account,
+  initialPage,
+  onAccountUpdated,
+  onLock,
+  onLogout,
+  onDeleteAccount,
+  showToast,
+}: AuthenticatedAppProps) {
+  const [state, setState] = useState<AppState>(() => loadActiveAccountAppState(account));
+  const [page, setPage] = useState<RoutePage>(initialPage);
   const [timeNavOpts, setTimeNavOpts] = useState<{ modeId?: string; tab?: 'modes' | 'sleep' | 'alloc' }>({});
   const [now, setNow] = useState<number>(() => Date.now());
-  const [toast, setToast] = useState<string | null>(null);
   const [customWallpaperUrl, setCustomWallpaperUrl] = useState<string | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
-  const showToast = useCallback((msg: string) => setToast(msg), []);
+  const lastActivityRef = useRef<number>(Date.now());
+  const lastTouchWriteRef = useRef<number>(0);
+  const pageRef = useRef<RoutePage>(page);
+  pageRef.current = page;
 
-  // Persist state on change
+  // Persist isolated state for this account on change
   useEffect(() => {
-    const res = saveAppState(state);
+    const res = saveAccountState(account.id, state);
     if (!res.ok && res.error) {
-      setToast(res.error);
+      showToast(res.error);
     }
-  }, [state]);
+  }, [account.id, state, showToast]);
 
   // Apply theme & accent on <html>
   useEffect(() => {
@@ -85,26 +220,89 @@ export default function App() {
     root.setAttribute('data-accent', state.settings.accent);
   }, [state.settings.theme, state.settings.accent]);
 
-  // Load wallpaper and avatar from IndexedDB once on mount
+  // Sync login wallpaper & avatar preview metadata to registry
   useEffect(() => {
+    const nextPreset = state.settings.wallpaperPreset;
+    const nextHasWall = Boolean(state.settings.hasCustomWallpaper);
+    const nextHasAvatar = Boolean(state.profile.hasAvatar);
+    if (
+      account.wallpaperPreset !== nextPreset ||
+      account.hasCustomWallpaper !== nextHasWall ||
+      account.hasAvatar !== nextHasAvatar
+    ) {
+      const updated = updateAccountMeta(account.id, {
+        wallpaperPreset: nextPreset,
+        hasCustomWallpaper: nextHasWall,
+        hasAvatar: nextHasAvatar,
+      });
+      if (updated) onAccountUpdated(updated);
+    }
+  }, [
+    account.id,
+    account.wallpaperPreset,
+    account.hasCustomWallpaper,
+    account.hasAvatar,
+    state.settings.wallpaperPreset,
+    state.settings.hasCustomWallpaper,
+    state.profile.hasAvatar,
+    onAccountUpdated,
+  ]);
+
+  // Load wallpaper and avatar from namespaced IndexedDB on mount
+  useEffect(() => {
+    let active = true;
+    setMediaNamespace(account.id);
     if (state.settings.hasCustomWallpaper) {
       getMedia('custom_wallpaper').then((url) => {
-        if (url) setCustomWallpaperUrl(url);
+        if (active && url) setCustomWallpaperUrl(url);
       });
     }
     if (state.profile.hasAvatar) {
       getMedia('profile_avatar').then((url) => {
-        if (url) setAvatarUrl(url);
+        if (active && url) setAvatarUrl(url);
       });
     }
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [account.id]);
 
   // Real-time tick (purely drives UI refresh; durations always derive from timestamps)
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  // Auto-lock inactivity monitor
+  useEffect(() => {
+    const mins = account.autoLockMinutes;
+    const markActivity = () => {
+      const ts = Date.now();
+      lastActivityRef.current = ts;
+      if (ts - lastTouchWriteRef.current > 15_000) {
+        lastTouchWriteRef.current = ts;
+        touchActiveSession();
+      }
+    };
+    window.addEventListener('pointerdown', markActivity, { passive: true });
+    window.addEventListener('keydown', markActivity, { passive: true });
+    window.addEventListener('touchstart', markActivity, { passive: true });
+    let timer: ReturnType<typeof setInterval> | undefined;
+    if (mins > 0) {
+      timer = setInterval(() => {
+        if (Date.now() - lastActivityRef.current >= mins * 60_000) {
+          onLock(account, pageRef.current);
+        }
+      }, 10_000);
+    }
+    return () => {
+      window.removeEventListener('pointerdown', markActivity);
+      window.removeEventListener('keydown', markActivity);
+      window.removeEventListener('touchstart', markActivity);
+      if (timer) clearInterval(timer);
+    };
+  }, [account, onLock]);
 
   const navigate = useCallback(
     (next: RoutePage, opts?: { modeId?: string; timeTab?: 'modes' | 'sleep' | 'alloc' }) => {
@@ -594,8 +792,32 @@ export default function App() {
             state={state}
             avatarUrl={avatarUrl}
             onBack={() => navigate('more')}
-            onSaveProfile={(profile: UserProfile) => setState((prev) => ({ ...prev, profile }))}
+            onSaveProfile={(profile: UserProfile) => {
+              setState((prev) => ({ ...prev, profile }));
+              const updated = updateAccountMeta(account.id, {
+                fullName: profile.fullName || account.fullName,
+                nickname: profile.nickname || account.nickname,
+                birthDate: profile.birthDate || account.birthDate,
+                hasAvatar: Boolean(profile.hasAvatar),
+              });
+              if (updated) onAccountUpdated(updated);
+            }}
             onAvatarChange={setAvatarUrl}
+            onOpenAccountSettings={() => navigate('account')}
+            onToast={showToast}
+          />
+        );
+      case 'account':
+        return (
+          <AccountSettingsPage
+            account={account}
+            onBack={() => navigate('more')}
+            onAccountUpdated={onAccountUpdated}
+            onLogout={onLogout}
+            onDeleteAccount={() => onDeleteAccount(account.id, account.isDemo)}
+            onOpenProfile={() => navigate('profile')}
+            onOpenWallpaper={() => navigate('wallpaper')}
+            onOpenSettings={() => navigate('settings')}
             onToast={showToast}
           />
         );
@@ -648,7 +870,7 @@ export default function App() {
               setCustomWallpaperUrl(null);
               setAvatarUrl(null);
               setState(createSeedState(false));
-              showToast('Seluruh data telah direset.');
+              showToast('Seluruh data akun ini telah direset.');
             }}
             onToast={showToast}
           />
@@ -695,6 +917,15 @@ export default function App() {
         </nav>
 
         <div className="pt-4 border-t border-[#14232c]/[0.07] dark:border-white/[0.08] space-y-2">
+          <PWAInstallButton compact className="w-full" />
+          <button
+            type="button"
+            onClick={() => navigate('account')}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-medium text-[#526673] dark:text-[#9fb2be] hover:bg-[#f2f5f7] dark:hover:bg-[#182631] transition-colors"
+          >
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span className="truncate">@{account.username}</span>
+          </button>
           <button
             type="button"
             onClick={() =>
@@ -708,9 +939,14 @@ export default function App() {
             {state.settings.theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             {state.settings.theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
           </button>
-          <p className="px-3.5 text-[11px] text-[#6c808c]">
-            Offline-first · Tersimpan lokal
-          </p>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-medium text-[#9b2c2c] dark:text-[#fca5a5] hover:bg-[#fae8e8] dark:hover:bg-[#3a1f22] transition-colors"
+          >
+            <LogOut className="w-4 h-4 shrink-0" />
+            Logout
+          </button>
         </div>
       </aside>
 
@@ -743,8 +979,6 @@ export default function App() {
           })}
         </div>
       </nav>
-
-      <Toast message={toast} onClose={() => setToast(null)} />
     </div>
   );
 }

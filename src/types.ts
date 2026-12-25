@@ -15,6 +15,7 @@ export type RoutePage =
   | 'mood'
   | 'timeline'
   | 'profile'
+  | 'account'
   | 'settings'
   | 'wallpaper';
 

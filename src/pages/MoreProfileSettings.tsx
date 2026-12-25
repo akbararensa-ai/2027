@@ -16,6 +16,7 @@ import {
   Repeat,
   RotateCcw,
   Settings,
+  ShieldCheck,
   Smile,
   Sparkles,
   Sun,
@@ -26,6 +27,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { BackHeader, Button, Card, ConfirmDialog, Field, Input, Select, Textarea } from '../components/UI';
+import { PWAInstallButton } from '../components/PWAInstallButton';
 import { ACCENT_OPTIONS, WALLPAPER_PRESETS } from '../data/defaults';
 import type { AccentColor, AppSettings, AppState, RoutePage, UserProfile } from '../types';
 import { compressImageFile, deleteMedia, estimateMediaUsageKB, getAllMediaEntries, saveMedia } from '../utils/idb';
@@ -68,6 +70,7 @@ export function MorePage({
       title: 'Personal & Pengaturan',
       items: [
         { page: 'profile', label: 'Profile & Biodata', desc: state.profile.fullName || 'Lengkapi profil opsional', icon: User },
+        { page: 'account', label: 'Account Settings', desc: 'Password, pemulihan, auto-lock, logout', icon: ShieldCheck },
         { page: 'wallpaper', label: 'Wallpaper & Tema', desc: state.settings.theme === 'dark' ? 'Dark mode' : 'Light mode', icon: Palette },
         { page: 'settings', label: 'Data & Pengaturan', desc: 'Backup, ekspor, HTML offline', icon: Settings },
       ],
@@ -120,6 +123,7 @@ export function ProfilePage({
   state,
   avatarUrl,
   onBack,
+  onOpenAccountSettings,
   onSaveProfile,
   onAvatarChange,
   onToast,
@@ -127,6 +131,7 @@ export function ProfilePage({
   state: AppState;
   avatarUrl: string | null;
   onBack: () => void;
+  onOpenAccountSettings?: () => void;
   onSaveProfile: (profile: UserProfile) => void;
   onAvatarChange: (url: string | null) => void;
   onToast: (m: string) => void;
@@ -156,6 +161,14 @@ export function ProfilePage({
         title="Profile & Biodata"
         subtitle="Seluruh data bersifat opsional, tersimpan lokal, dan bebas diedit atau dihapus"
         onBack={onBack}
+        action={
+          onOpenAccountSettings ? (
+            <Button size="sm" variant="secondary" onClick={onOpenAccountSettings}>
+              <ShieldCheck className="w-4 h-4" />
+              Account Settings
+            </Button>
+          ) : undefined
+        }
       />
 
       <Card>
@@ -628,24 +641,27 @@ export function SettingsPage({
         onBack={onBack}
       />
 
-      {/* Standalone HTML Export */}
-      <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-[var(--accent)]/35">
+      {/* Standalone HTML Export & Offline Install */}
+      <Card className="space-y-3 border-[var(--accent)]/35">
         <div className="space-y-1">
           <p className="font-display font-bold text-[#14232c] dark:text-[#e8eef2]">
-            File Standalone myLiFEOS_2.0.html
+            Instal Offline & File myLiFEOS_1.1.0.html
           </p>
           <p className="text-xs text-[#526673] dark:text-[#9fb2be]">
-            Satu file HTML5/CSS3/Vanilla JS mandiri untuk diuji offline di browser Android, Acode, atau dikemas dengan Capacitor.
+            Setelah diinstal sebagai PWA, seluruh file tersimpan di HP dan berjalan offline. Atau unduh file tunggal myLiFEOS_1.1.0.html (lengkap dengan sistem akun & autentikasi).
           </p>
         </div>
-        <a
-          href="/myLiFEOS_2.0.html"
-          download="myLiFEOS_2.0.html"
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
-        >
-          <FileDown className="w-4 h-4" />
-          Unduh HTML
-        </a>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <PWAInstallButton />
+          <a
+            href="/myLiFEOS_1.1.0.html"
+            download="myLiFEOS_1.1.0.html"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#e9eff2] dark:bg-[#1b2a35] hover:bg-[#dce5e9] dark:hover:bg-[#243643] text-[#14232c] dark:text-[#e8eef2] text-sm font-medium whitespace-nowrap shrink-0 transition-colors"
+          >
+            <FileDown className="w-4 h-4" />
+            Unduh myLiFEOS_1.1.0.html
+          </a>
+        </div>
       </Card>
 
       {/* General Settings */}
