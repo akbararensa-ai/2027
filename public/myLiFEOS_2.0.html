@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>myLiFEOS 2.0 — Personal Life Operating System</title>
+<style>
+:root{--accent:#0d7c80;--accent-hover:#0a6569;--accent-soft:rgba(13,124,128,.12);--bg:#f2f5f7;--surface:#ffffff;--muted:#f4f7f9;--line:rgba(20,35,44,.08);--ink:#14232c;--sub:#526673;--dim:#6c808c;--danger:#9b2c2c;--danger-bg:#fae8e8;--ok:#2d6a4f;--ok-bg:#e6f4ea;--r:20px}
+html.dark{--accent:#14b8a6;--accent-hover:#0d9488;--accent-soft:rgba(20,184,166,.16);--bg:#0d151b;--surface:#142029;--muted:#0f1920;--line:rgba(226,236,242,.09);--ink:#e8eef2;--sub:#9fb2be;--dim:#788f9d;--danger:#fca5a5;--danger-bg:#3a1f22;--ok:#4ade80;--ok-bg:#1a3326}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:760px;margin:0 auto;padding:16px 16px 104px}
+h1,h2,h3{margin:0;letter-spacing:-.03em;line-height:1.2}
+h1{font-size:26px}h2{font-size:19px}h3{font-size:16px}
+p{margin:6px 0}
+small,.muted{color:var(--dim);font-size:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row-nowrap{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:12px 0}
+.hero{background:linear-gradient(180deg,rgba(13,21,27,.35),rgba(13,21,27,.82)),radial-gradient(ellipse at 80% 20%,rgba(163,211,214,.4),transparent 55%),linear-gradient(155deg,#0d212b,#1b3b4b 50%,#376170);background-size:cover;background-position:center;color:#fff;border-radius:26px;padding:22px;min-height:240px;display:flex;flex-direction:column;justify-content:space-between}
+.clock{font-size:clamp(36px,10vw,56px);font-weight:750;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.05}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;background:var(--accent);color:#fff;padding:11px 16px;min-height:44px;font-weight:600;font-size:14px;transition:transform .12s,opacity .15s}
+button:active{transform:scale(.98)}
+button.alt{background:var(--muted);color:var(--ink);border:1px solid var(--line)}
+button.ghost{background:transparent;color:var(--sub);padding:8px 10px}
+button.danger{background:var(--danger-bg);color:var(--danger)}
+button.sm{padding:7px 12px;min-height:36px;font-size:12px}
+input,textarea,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--muted);margin:4px 0 10px}
+textarea{min-height:92px;resize:vertical}
+label{display:block;font-size:12px;font-weight:600;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;min-height:76px;color:var(--ink);font-weight:500}
+.tile strong{display:block;font-size:15px;margin-bottom:2px}
+.tile span{font-size:12px;color:var(--dim)}
+.item{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
+.item:first-child{border-top:0;padding-top:4px}
+.bar{height:8px;border-radius:99px;background:var(--muted);overflow:hidden;margin:8px 0}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.seg{display:inline-flex;background:var(--muted);padding:4px;border-radius:14px;gap:4px;border:1px solid var(--line);max-width:100%;overflow-x:auto}
+.seg button{background:transparent;color:var(--sub);min-height:36px;padding:6px 12px;font-size:12px;white-space:nowrap}
+.seg button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.demo{color:#b45309;font-weight:600;font-size:11px}
+html.dark .demo{color:#fbbf24}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px max(6px,env(safe-area-inset-bottom))}
+nav.bottom button{background:transparent;color:var(--dim);font-size:11px;min-height:52px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:500}
+nav.bottom button.active{color:var(--accent);font-weight:700}
+nav.bottom svg{width:20px;height:20px}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#14232c;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:60;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+html.dark .toast{background:#e8eef2;color:#14232c}
+.check-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.check-row input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:2px 0 0;accent-color:var(--accent)}
+.done-text{text-decoration:line-through;color:var(--dim)}
+.thumb{max-width:100%;max-height:240px;object-fit:cover;border-radius:12px;display:block;margin-top:8px}
+.avatar{width:44px;height:44px;border-radius:99px;object-fit:cover;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.timeline-bar{display:flex;height:18px;border-radius:10px;overflow:hidden;gap:1px;background:var(--muted)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="bottom" id="nav" aria-label="Navigasi utama"></nav>
+<script>
+const KEY='myLiFEOS-v2',OLD_KEY='myLiFEOS-v1',DB_NAME='myLiFEOS-media-v2',STORE='media';
+const COLORS=['#0d7c80','#1d648a','#2d6a4f','#4f6d7a','#b45309','#9f1239'];
+const DEFAULT_ALLOC=[
+  {id:'sleep',name:'Sleep',hours:8,color:'#243b53',isSleep:true},
+  {id:'needs',name:'Daily Needs',hours:3,color:'#4f6d7a'},
+  {id:'skill',name:'Skill Learning',hours:1,color:'#0d7c80'},
+  {id:'journal',name:'Journaling',hours:1,color:'#1d648a'},
+  {id:'exercise',name:'Exercise',hours:1,color:'#2d6a4f'},
+  {id:'outdoor',name:'Outdoor Activity',hours:2,color:'#b45309'},
+  {id:'free',name:'Free Time',hours:8,color:'#6c808c'}
+];
+const today=()=>new Date().toLocaleDateString('en-CA');
+const nowTime=()=>{let d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtClock=ms=>{let n=Math.max(0,Math.floor(ms/1000));return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':')};
+const fmtShort=ms=>{let m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);m%=60;return h?m?h+'j '+m+'m':h+'j':m+'m'};
+const fmtRp=(n,sym='Rp')=>(n<0?'-':'')+sym+Math.abs(Math.round(n)).toLocaleString('id-ID');
+function seed(demo=true){
+  let t=today(),n=Date.now();
+  return{
+    version:2,
+    allocations:DEFAULT_ALLOC.map(a=>({...a})),
+    sessions:demo?[{id:'demo_s1',modeId:'skill',modeName:'Skill Learning',skillId:'demo_sk1',start:n-2100000,end:n-300000,pausedMs:0,note:'Latihan membaca (Demo)',isDemo:true}]:[],
+    activeSession:null,
+    sleepState:{active:null,targetHours:8},
+    tasks:demo?[
+      {id:'demo_t1',title:'Belajar skill minimal 1 jam',type:'Permanent',modeId:'skill',priority:'High',deadline:'',description:'Rutinitas harian.',done:false,archived:false,completionHistory:[],stamp:t,isDemo:true},
+      {id:'demo_t2',title:'Rapikan meja belajar',type:'Temporary',modeId:'needs',priority:'Medium',deadline:t,description:'Masuk arsip saat selesai.',done:false,archived:false,completionHistory:[],isDemo:true}
+    ]:[],
+    notes:demo?[{id:'demo_n1',title:'Memulai myLiFEOS 2.0',date:t,time:nowTime(),body:'Menata 24 jam dengan seimbang: istirahat, skill, olahraga, dan waktu bebas.',category:'Refleksi',tags:['awal'],favorite:true,archived:false,photoId:'',isDemo:true}]:[],
+    jars:[
+      {id:'jar_happy',name:'Happiness Jar',color:'#0d7c80',description:'Hal yang membuat bahagia',entries:demo?[{id:'demo_je1',title:'Pagi tenang',body:'Berhasil bangun segar hari ini.',date:t,unlockDate:'',isDemo:true}]:[]},
+      {id:'jar_mem',name:'Memory Jar',color:'#1d648a',description:'Kenangan berharga',entries:[]},
+      {id:'jar_ach',name:'Achievement Jar',color:'#2d6a4f',description:'Pencapaian pribadi',entries:[]},
+      {id:'jar_fut',name:'Future Jar',color:'#b45309',description:'Time Capsule masa depan',entries:[]}
+    ],
+    skills:demo?[{id:'demo_sk1',name:'English',dailyMin:30,weeklyHrs:3.5,notes:'Reading & speaking',roadmap:['Baca 15 menit/hari'],isDemo:true}]:[],
+    transactions:demo?[
+      {id:'demo_tx1',type:'income',title:'Uang saku',amount:250000,category:'Uang Saku',date:t,note:'Contoh pemasukan',isDemo:true},
+      {id:'demo_tx2',type:'expense',title:'Makan siang',amount:25000,category:'Makan & Minum',date:t,note:'Contoh pengeluaran',isDemo:true}
+    ]:[],
+    piggyBanks:demo?[{id:'demo_pg1',name:'Tabungan Laptop',targetAmount:5000000,currentAmount:50000,color:'#0d7c80',history:[{type:'deposit',amount:50000,date:t,note:'Setoran awal'}],isDemo:true}]:[],
+    habits:demo?[{id:'demo_h1',name:'Membaca 15 menit',target:5,color:'#0d7c80',days:[t],isDemo:true}]:[],
+    goals:demo?[{id:'demo_g1',title:'Konsisten belajar skill',category:'Skill',timeframe:'Monthly',progress:30,isDemo:true}]:[],
+    projects:demo?[{id:'demo_p1',title:'Portofolio Pribadi',status:'Active',deadline:t,description:'Kumpulan karya terbaik.',isDemo:true}]:[],
+    moods:demo?[{id:'demo_m1',date:t,time:nowTime(),mood:4,energy:4,focus:3,sleepQuality:4,note:'Merasa lebih terarah.',isDemo:true}]:[],
+    profile:{fullName:'',nickname:'',birthDate:'',gender:'',city:'',email:'',school:'',className:'',bio:'',hobbies:'',interests:''},
+    settings:{theme:'light',accent:'#0d7c80',cycleStartHour:0,overlay:0.5,currency:'Rp',hasWall:false,hasAvatar:false,demoDeleted:false}
+  };
+}
+let S;try{let raw=localStorage.getItem(KEY);S=raw?{...seed(false),...JSON.parse(raw)}:seed(true)}catch(e){S=seed(true)}
+let page='home',timeTab='modes',modeId='skill',jarId=null,reportPeriod='today',wallUrl=null,avatarUrl=null,toastMsg=null,toastTimer=null;
+const mediaCache={};
+function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function putMedia(k,v){let db=await openDB();return new Promise((res,rej)=>{let tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error)})}
+async function getMedia(k){if(mediaCache[k])return mediaCache[k];try{let db=await openDB();return await new Promise(res=>{let req=db.transaction(STORE,'readonly').objectStore(STORE).get(k);req.onsuccess=()=>{if(req.result)mediaCache[k]=req.result;res(req.result||null)};req.onerror=()=>res(null)})}catch(e){return null}}
+async function delMedia(k){delete mediaCache[k];try{let db=await openDB();let tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(k)}catch(e){}}
+function compress(file,max=1280,q=.78){return new Promise((res,rej)=>{if(!file||!file.type.startsWith('image/'))return rej(Error('Bukan gambar'));let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+function toast(m){toastMsg=m;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toastMsg=null;renderToast()},2800);renderToast()}
+function renderToast(){let old=document.getElementById('toast');if(old)old.remove();if(toastMsg){let d=document.createElement('div');d.id='toast';d.className='toast';d.textContent=toastMsg;document.body.appendChild(d)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('Penyimpanan penuh! Ekspor backup JSON.');return false}}
+function commit(){save();applyTheme();render()}
+function applyTheme(){document.documentElement.classList.toggle('dark',S.settings.theme==='dark');document.documentElement.style.setProperty('--accent',S.settings.accent||'#0d7c80')}
+function cycleWin(ref=Date.now()){let d=new Date(ref),s=new Date(d);s.setHours(S.settings.cycleStartHour||0,0,0,0);if(d<s)s.setDate(s.getDate()-1);return{start:+s,end:+s+86400000}}
+function activeElapsed(a=S.activeSession,now=Date.now()){if(!a)return 0;return Math.max(0,(a.pausedAt||now)-a.start-(a.totalPausedMs||0))}
+function overlap(a1,a2,b1,b2){return Math.max(0,Math.min(a2,b2)-Math.max(a1,b1))}
+function netOverlap(s,b1,b2){let o=overlap(s.start,s.end,b1,b2);if(!o)return 0;let span=Math.max(1,s.end-s.start);return Math.max(0,o-(s.pausedMs||0)*(o/span))}
+function tick(){let c=cycleWin(),now=Date.now();let el=document.getElementById('lifeClock');if(el)el.textContent=fmtClock(c.end-now);let ae=document.getElementById('actClock');if(ae)ae.textContent=fmtClock(S.sleepState.active?now-S.sleepState.active.start:activeElapsed(S.activeSession,now))}
+function go(p){page=p;jarId=null;render();window.scrollTo(0,0)}
+function finalizeActive(){if(!S.activeSession)return;let end=Date.now(),p=(S.activeSession.totalPausedMs||0)+(S.activeSession.pausedAt?Math.max(0,end-S.activeSession.pausedAt):0);S.sessions.push({id:uid('sess'),modeId:S.activeSession.modeId,modeName:S.activeSession.modeName,skillId:S.activeSession.skillId,start:S.activeSession.start,end,pausedMs:p,note:S.activeSession.note||''});S.activeSession=null}
+function toggleSleep(){if(S.sleepState.active){S.sessions.push({id:uid('sleep'),modeId:'sleep',modeName:'Sleep',start:S.sleepState.active.start,end:Date.now(),pausedMs:0,note:'Sesi tidur'});S.sleepState.active=null;toast('Sleep Mode selesai.')}else{finalizeActive();S.sleepState.active={start:Date.now()};toast('Sleep Mode dimulai.')}commit()}
+function startMode(mid,note='',skillId=''){if(S.sleepState.active){toast('Akhiri Sleep Mode terlebih dahulu.');return}if(S.activeSession&&S.activeSession.modeId!==mid){if(!confirm('Sesi "'+S.activeSession.modeName+'" masih berjalan. Selesaikan sesi sebelumnya?'))return;finalizeActive()}let a=S.allocations.find(x=>x.id===mid);S.activeSession={modeId:mid,modeName:a?a.name:mid,skillId:skillId||undefined,start:Date.now(),pausedAt:null,totalPausedMs:0,note};commit();toast('Sesi dimulai.')}
+function togglePause(){if(!S.activeSession)return;let now=Date.now();if(S.activeSession.pausedAt){S.activeSession.totalPausedMs=(S.activeSession.totalPausedMs||0)+Math.max(0,now-S.activeSession.pausedAt);S.activeSession.pausedAt=null}else{S.activeSession.pausedAt=now}commit()}
+function finishActive(){if(!S.activeSession)return;finalizeActive();toast('Sesi disimpan.');commit()}
+function toggleTask(id){let t=S.tasks.find(x=>x.id===id);if(!t)return;t.done=!t.done;let day=today();t.completionHistory=t.completionHistory||[];if(t.done){if(!t.completionHistory.includes(day))t.completionHistory.push(day);if(t.type==='Temporary')t.archived=true}else{t.completionHistory=t.completionHistory.filter(d=>d!==day)}commit()}
+function delItem(k,id){if(confirm('Hapus data ini?')){S[k]=S[k].filter(x=>x.id!==id);commit()}}
+function moneyStats(){let inc=0,exp=0,trOut=0;for(let tx of S.transactions){if(tx.type==='income')inc+=+tx.amount;else if(tx.type==='expense')exp+=+tx.amount;else if(tx.type==='transfer')trOut+=(tx.dir==='to'?1:-1)*+tx.amount}return{net:inc-exp,main:inc-exp-trOut,piggy:S.piggyBanks.reduce((s,p)=>s+p.currentAmount,0),inc,exp}}
+function rollover(){let d=today();let w=new Date();w.setHours(0,0,0,0);w.setDate(w.getDate()-((w.getDay()+6)%7));let wk=w.toLocaleDateString('en-CA');for(let t of S.tasks){if(t.archived)continue;let st=t.type==='Weekly'?wk:(t.type==='Permanent'||t.type==='Daily')?d:'';if(st&&t.stamp!==st){t.done=false;t.stamp=st}}}
+function renderHome(){
+  let c=cycleWin(),now=Date.now(),logged=0,byMode={};
+  for(let s of S.sessions){let o=netOverlap(s,c.start,c.end);if(o>0){logged+=o;byMode[s.modeId]=(byMode[s.modeId]||0)+o}}
+  if(S.activeSession){let e=activeElapsed(S.activeSession,now);logged+=e;byMode[S.activeSession.modeId]=(byMode[S.activeSession.modeId]||0)+e}
+  if(S.sleepState.active){let e=Math.max(0,Math.min(now,c.end)-Math.max(S.sleepState.active.start,c.start));logged+=e;byMode.sleep=(byMode.sleep||0)+e}
+  let ms=moneyStats(),name=S.profile.nickname||S.profile.fullName||'Teman',sym=S.settings.currency||'Rp';
+  let hs=wallUrl?`background-image:linear-gradient(180deg,rgba(13,21,27,${S.settings.overlay*.6}),rgba(13,21,27,${Math.min(.92,S.settings.overlay+.3)})),url('${wallUrl}')`:'';
+  let latest=S.notes.filter(n=>!n.archived)[0];
+  return `<div class="row-nowrap" style="margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="go('profile')">
+      ${avatarUrl?`<img class="avatar" src="${avatarUrl}" alt="Profil">`:`<div class="avatar">${esc(name[0].toUpperCase())}</div>`}
+      <div><small>Selamat datang</small><h3>${esc(name)}</h3></div>
+    </div>
+    <button class="alt sm" onclick="go('settings')">Pengaturan</button>
+  </div>
+  <section class="hero" style="${hs}">
+    <div class="row"><small style="color:rgba(255,255,255,.82)">Life Clock · Siklus 24 jam</small><small style="color:rgba(255,255,255,.82)">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'})}</small></div>
+    <div style="margin:18px 0"><div class="clock" id="lifeClock">${fmtClock(c.end-now)}</div><p style="font-size:13px;color:rgba(255,255,255,.85)">Tercatat ${fmtShort(logged)} · Belum tercatat ${fmtShort(Math.max(0,Math.min(now,c.end)-c.start-logged))}</p></div>
+    <div class="actions"><button onclick="toggleSleep()">${S.sleepState.active?'Wake Up':'Start Sleep'}</button>${!S.sleepState.active?`<button class="alt" style="background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.25)" onclick="timeTab='modes';go('time')">Mulai Aktivitas</button>`:''}</div>
+  </section>
+  ${(S.sleepState.active||S.activeSession)?`<div class="card row"><div><small>${S.sleepState.active?'Sleep Mode aktif':'Aktivitas berlangsung'}</small><h3>${esc(S.sleepState.active?'Tidur':S.activeSession.modeName)}</h3></div><div class="row"><strong class="clock" style="font-size:26px" id="actClock">00:00:00</strong>${S.sleepState.active?`<button class="sm" onclick="toggleSleep()">Wake Up</button>`:`<button class="alt sm" onclick="togglePause()">${S.activeSession.pausedAt?'Lanjut':'Jeda'}</button><button class="sm" onclick="finishActive()">Selesai</button>`}</div></div>`:''}
+  <div class="grid2" style="margin-top:12px">
+    <button class="tile" onclick="go('tasks')"><strong>Task Center</strong><span>${S.tasks.filter(t=>!t.done&&!t.archived).length} tugas aktif</span></button>
+    <button class="tile" onclick="go('journal')"><strong>Journal</strong><span>${S.notes.length} catatan</span></button>
+    <button class="tile" onclick="go('money')"><strong>Money & Celengan</strong><span>${fmtRp(ms.main,sym)}</span></button>
+    <button class="tile" onclick="go('jars')"><strong>Memory Jars</strong><span>${S.jars.reduce((s,j)=>s+j.entries.length,0)} kenangan</span></button>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px"><h2>Alokasi 24 Jam</h2><button class="ghost sm" onclick="timeTab='alloc';go('time')">Atur →</button></div>
+    <div class="timeline-bar">${S.allocations.map(a=>`<div title="${esc(a.name)}: ${a.hours}j" style="width:${(a.hours/24)*100}%;background:${a.color}"></div>`).join('')}</div>
+    <div style="margin-top:12px">${S.allocations.filter(a=>!a.isSleep).map(a=>`<div style="margin:8px 0"><div class="row"><small style="color:var(--ink);font-weight:600">${esc(a.name)}</small><small>${fmtShort(byMode[a.id]||0)} / ${a.hours}j</small></div><div class="bar"><i style="width:${Math.min(100,((byMode[a.id]||0)/(Math.max(.1,a.hours)*3600000))*100)}%;background:${a.color}"></i></div></div>`).join('')}</div>
+  </div>
+  ${latest?`<div class="card" onclick="go('journal')" style="cursor:pointer"><small>Jurnal terbaru · ${esc(latest.date)}</small><h3>${esc(latest.title)}</h3><p style="font-size:13px;color:var(--sub)">${esc(latest.body.slice(0,140))}</p></div>`:''}`;
+}
+function renderTime(){
+  let nonSleep=S.allocations.filter(a=>!a.isSleep);
+  if(!nonSleep.some(a=>a.id===modeId))modeId=nonSleep[0]?.id||'skill';
+  let sel=nonSleep.find(a=>a.id===modeId);
+  let totalH=S.allocations.reduce((s,a)=>s+Number(a.hours||0),0);
+  let body='';
+  if(timeTab==='modes'&&sel){
+    let isAct=S.activeSession?.modeId===sel.id;
+    body=`<div class="actions" style="overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px">${nonSleep.map(a=>`<button class="${a.id===sel.id?'':'alt'} sm" style="white-space:nowrap" onclick="modeId='${a.id}';render()">${esc(a.name)}</button>`).join('')}</div>
+    <div class="card">
+      <small>Target harian ${sel.hours} jam</small><h2>${esc(sel.name)} Mode</h2>
+      <div class="clock" style="margin:16px 0;text-align:center" id="${isAct?'actClock':'idleClock'}">${isAct?fmtClock(activeElapsed()):'00:00:00'}</div>
+      ${isAct?`<div class="actions"><button class="alt" onclick="togglePause()">${S.activeSession.pausedAt?'Resume':'Pause'}</button><button onclick="finishActive()">Finish</button></div>`:
+      `<form onsubmit="event.preventDefault();startMode('${sel.id}',this.note.value,this.skill?this.skill.value:'')">${sel.id==='skill'&&S.skills.length?`<label>Skill<select name="skill"><option value="">Umum</option>${S.skills.map(k=>`<option value="${k.id}">${esc(k.name)}</option>`).join('')}</select></label>`:''}<label>Catatan sesi<input name="note" placeholder="Apa yang ingin dikerjakan?"></label><button>Mulai ${esc(sel.name)}</button></form>`}
+    </div>
+    <div class="card"><h3>Riwayat Sesi ${esc(sel.name)}</h3>${S.sessions.filter(s=>s.modeId===sel.id).slice().reverse().map(s=>`<div class="item row"><div><strong>${esc(s.note||sel.name)}</strong><br><small>${new Date(s.start).toLocaleString('id-ID')}</small></div><div class="row"><strong style="color:var(--accent)">${fmtShort(s.end-s.start-(s.pausedMs||0))}</strong><button class="danger sm" onclick="delItem('sessions','${s.id}')">Hapus</button></div></div>`).join('')||'<p class="muted">Belum ada sesi.</p>'}</div>`;
+  }
+  if(timeTab==='sleep'){
+    let sl=S.sessions.filter(s=>s.modeId==='sleep').slice().reverse();
+    body=`<div class="card"><h2>Sleep Mode</h2><div class="clock" style="margin:14px 0;text-align:center" id="${S.sleepState.active?'actClock':''}">${S.sleepState.active?fmtClock(Date.now()-S.sleepState.active.start):'00:00:00'}</div><div class="actions"><button onclick="toggleSleep()">${S.sleepState.active?'Wake Up':'Start Sleep'}</button></div></div>
+    <div class="card"><h3>Catat Tidur Manual</h3><form onsubmit="event.preventDefault();let a=new Date(this.s.value).getTime(),b=new Date(this.e.value).getTime();if(b<=a){toast('Waktu bangun harus lebih akhir.');return}S.sessions.push({id:uid('sl'),modeId:'sleep',modeName:'Sleep',start:a,end:b,pausedMs:0,note:this.n.value||'Manual'});commit()"><label>Mulai tidur<input name="s" type="datetime-local" required></label><label>Bangun<input name="e" type="datetime-local" required></label><label>Catatan<input name="n"></label><button>Simpan Tidur</button></form></div>
+    <div class="card"><h3>Riwayat Tidur</h3>${sl.map(s=>`<div class="item row"><div><strong>${fmtShort(s.end-s.start)}</strong><br><small>${new Date(s.start).toLocaleString('id-ID')} → ${new Date(s.end).toLocaleString('id-ID')}</small></div><button class="danger sm" onclick="delItem('sessions','${s.id}')">Hapus</button></div>`).join('')||'<p class="muted">Belum ada riwayat tidur.</p>'}</div>`;
+  }
+  if(timeTab==='alloc'){
+    body=`<div class="card"><h2>Alokasi 24 Jam (${totalH.toFixed(1)} / 24 jam)</h2><div class="timeline-bar" style="margin:12px 0">${S.allocations.map(a=>`<div style="width:${(a.hours/24)*100}%;background:${a.color}"></div>`).join('')}</div>
+    <form onsubmit="event.preventDefault();let next=S.allocations.map(a=>({...a,name:this['n_'+a.id].value||a.name,hours:Math.max(0,Number(this['h_'+a.id].value)||0)}));let sum=next.reduce((x,y)=>x+y.hours,0);if(sum>24.001){toast('Total melebihi 24 jam ('+sum.toFixed(1)+'j).');return}S.allocations=next;toast('Alokasi disimpan.');commit()">
+    ${S.allocations.map(a=>`<div class="item grid2" style="align-items:end"><label>Kategori<input name="n_${a.id}" value="${esc(a.name)}"></label><label>Jam<input name="h_${a.id}" type="number" step="0.5" min="0" max="24" value="${a.hours}"></label></div>`).join('')}
+    <div class="actions"><button>Simpan Alokasi</button><button type="button" class="alt" onclick="S.allocations=DEFAULT_ALLOC.map(a=>({...a}));commit()">Reset Bawaan</button></div></form></div>`;
+  }
+  return `<h1>Time & Sleep</h1><div class="seg" style="margin:12px 0"><button class="${timeTab==='modes'?'active':''}" onclick="timeTab='modes';render()">Activity Mode</button><button class="${timeTab==='sleep'?'active':''}" onclick="timeTab='sleep';render()">Sleep</button><button class="${timeTab==='alloc'?'active':''}" onclick="timeTab='alloc';render()">Alokasi 24j</button></div>${body}`;
+}
+function renderTasks(){
+  return `<div class="row"><h1>Task Center</h1><button class="alt sm" onclick="go('more')">Kembali</button></div>
+  <div class="card"><h3>Tambah Tugas</h3><form onsubmit="event.preventDefault();if(!this.t.value.trim())return;S.tasks.unshift({id:uid('tk'),title:this.t.value.trim(),type:this.ty.value,modeId:this.m.value,priority:this.p.value,deadline:this.d.value,description:this.desc.value,done:false,archived:false,completionHistory:[],stamp:today()});commit()">
+  <label>Judul<input name="t" required placeholder="Nama tugas..."></label>
+  <div class="grid3"><label>Jenis<select name="ty"><option>Permanent</option><option>Temporary</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Scheduled</option><option>Project</option></select></label>
+  <label>Mode<select name="m">${S.allocations.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></label>
+  <label>Prioritas<select name="p"><option>High</option><option selected>Medium</option><option>Low</option></select></label></div>
+  <label>Deadline<input name="d" type="date"></label><label>Deskripsi<input name="desc"></label><button>Tambah Tugas</button></form></div>
+  <div class="card"><h3>Daftar Tugas (${S.tasks.length})</h3>${S.tasks.map(t=>`<div class="item row"><label class="check-row" style="flex:1"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')"><div><strong class="${t.done?'done-text':''}">${esc(t.title)}</strong><br><small>${esc(t.type)} · ${esc(t.priority)} ${t.deadline?'· '+t.deadline:''} ${t.archived?'· Arsip':''} ${t.isDemo?'· <span class="demo">Demo</span>':''}</small></div></label><button class="danger sm" onclick="delItem('tasks','${t.id}')">Hapus</button></div>`).join('')||'<p class="muted">Belum ada tugas.</p>'}</div>`;
+}
+function renderJournal(){
+  setTimeout(()=>S.notes.forEach(async n=>{if(n.photoId){let el=document.getElementById('img_'+n.id);if(el&&!el.src){let u=await getMedia(n.photoId);if(u)el.src=u}}}),10);
+  return `<h1>Journal & Notebook</h1>
+  <div class="card"><h3>Tulis Jurnal / Weekly Journal</h3>
+  <form onsubmit="event.preventDefault();saveNoteForm(this)">
+  <label>Judul<input name="title" placeholder="Judul catatan..."></label>
+  <div class="grid2"><label>Tanggal<input name="date" type="date" value="${today()}"></label><label>Kategori<select name="cat"><option>Refleksi</option><option>Harian</option><option>Weekly Journal</option><option>Ide</option><option>Perjalanan</option></select></label></div>
+  <label>Rentang Weekly (opsional)<input name="wrange" placeholder="Contoh: 1 - 7 Mei (Minggu seru)"></label>
+  <label>Isi catatan<textarea name="body" placeholder="Ceritakan harimu..."></textarea></label>
+  <label>Foto (IndexedDB)<input name="photo" type="file" accept="image/*"></label>
+  <button>Simpan Jurnal</button></form></div>
+  <div class="card"><h3>Daftar Catatan (${S.notes.length})</h3>${S.notes.map(n=>`<div class="item"><small>${esc(n.date)} · ${esc(n.category)} ${n.weeklyLabel?'· '+esc(n.weeklyLabel):''} ${n.isDemo?'· <span class="demo">Demo</span>':''}</small><h3>${esc(n.title)}</h3><p style="white-space:pre-wrap;font-size:14px">${esc(n.body)}</p>${n.photoId?`<img id="img_${n.id}" class="thumb" alt="Foto jurnal">`:''}<div class="actions"><button class="danger sm" onclick="delItem('notes','${n.id}')">Hapus</button></div></div>`).join('')||'<p class="muted">Belum ada jurnal.</p>'}</div>`;
+}
+async function saveNoteForm(f){let pid='';let file=f.photo.files[0];if(file){try{let u=await compress(file);pid=uid('jimg');await putMedia(pid,u)}catch(e){toast('Gagal membaca foto.')}}if(!f.title.value.trim()&&!f.body.value.trim())return;S.notes.unshift({id:uid('nt'),title:f.title.value.trim()||'Tanpa judul',date:f.date.value||today(),time:nowTime(),category:f.cat.value,weeklyLabel:f.wrange.value,body:f.body.value,photoId:pid});toast('Jurnal disimpan.');commit()}
+function renderMoney(){
+  let m=moneyStats(),sym=S.settings.currency||'Rp';
+  return `<div class="row"><h1>Money & Piggy Bank</h1><button class="alt sm" onclick="go('more')">Kembali</button></div>
+  <div class="grid3" style="margin:12px 0"><div class="card" style="margin:0"><small>Saldo utama</small><h3>${fmtRp(m.main,sym)}</h3></div><div class="card" style="margin:0"><small>Celengan</small><h3>${fmtRp(m.piggy,sym)}</h3></div><div class="card" style="margin:0"><small>Kekayaan bersih</small><h3>${fmtRp(m.net,sym)}</h3></div></div>
+  <div class="card"><h3>Catat Transaksi</h3><form onsubmit="event.preventDefault();let amt=Number(this.amt.value);if(amt<=0)return;S.transactions.unshift({id:uid('tx'),type:this.ty.value,title:this.t.value,amount:amt,category:this.cat.value,date:this.d.value,note:this.n.value});commit()">
+  <div class="grid2"><label>Jenis<select name="ty"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select></label><label>Nominal<input name="amt" type="number" min="1" required></label></div>
+  <label>Keterangan<input name="t" required></label><div class="grid2"><label>Kategori<input name="cat" value="Kebutuhan Harian"></label><label>Tanggal<input name="d" type="date" value="${today()}"></label></div><label>Catatan<input name="n"></label><button>Simpan Transaksi</button></form></div>
+  <div class="card"><h3>Celengan Digital (Transfer Internal)</h3><form onsubmit="event.preventDefault();if(!this.n.value.trim()||+this.tg.value<=0)return;S.piggyBanks.push({id:uid('pg'),name:this.n.value.trim(),targetAmount:+this.tg.value,currentAmount:0,color:COLORS[0],history:[]});commit()"><div class="grid2"><label>Nama celengan<input name="n" required></label><label>Target nominal<input name="tg" type="number" min="1" required></label></div><button class="alt sm">Buat Celengan</button></form>
+  ${S.piggyBanks.map(p=>`<div class="item"><strong>${esc(p.name)}</strong> ${p.isDemo?'<span class="demo">Demo</span>':''}<br><small>${fmtRp(p.currentAmount,sym)} / ${fmtRp(p.targetAmount,sym)}</small><div class="bar"><i style="width:${Math.min(100,p.currentAmount/Math.max(1,p.targetAmount)*100)}%"></i></div><form class="actions" onsubmit="event.preventDefault();piggyTrf('${p.id}',this.dir.value,Number(this.amt.value))"><input name="amt" type="number" min="1" placeholder="Nominal" style="width:120px;margin:0"><select name="dir" style="width:110px;margin:0"><option value="to">Setor</option><option value="from">Tarik</option></select><button class="sm">Catat</button><button type="button" class="danger sm" onclick="delItem('piggyBanks','${p.id}')">Hapus</button></form></div>`).join('')}</div>
+  <div class="card"><h3>Riwayat Transaksi</h3>${S.transactions.map(t=>`<div class="item row"><div><strong>${esc(t.title)}</strong><br><small>${esc(t.category)} · ${esc(t.date)} ${t.type==='transfer'?'· Transfer internal':''} ${t.isDemo?'· <span class="demo">Demo</span>':''}</small></div><div class="row"><strong>${t.type==='income'?'+':t.type==='expense'?'-':''}${fmtRp(t.amount,sym)}</strong><button class="danger sm" onclick="delItem('transactions','${t.id}')">Hapus</button></div></div>`).join('')||'<p class="muted">Belum ada transaksi.</p>'}</div>`;
+}
+function piggyTrf(id,dir,amt){let p=S.piggyBanks.find(x=>x.id===id);if(!p||amt<=0)return;if(dir==='from'&&amt>p.currentAmount){toast('Saldo celengan tidak cukup.');return}p.currentAmount+=dir==='to'?amt:-amt;S.transactions.unshift({id:uid('trf'),type:'transfer',dir,title:(dir==='to'?'Transfer ke ':'Tarik dari ')+p.name,amount:amt,category:'Transfer Celengan',date:today()});toast('Transfer internal dicatat.');commit()}
+function renderJars(){
+  if(jarId){let j=S.jars.find(x=>x.id===jarId);if(!j){jarId=null;return renderJars()}let t=today();return `<div class="row"><h1>${esc(j.name)}</h1><button class="alt sm" onclick="jarId=null;render()">Kembali</button></div>
+  <div class="card"><form onsubmit="event.preventDefault();jAdd('${j.id}',this)"><label>Judul<input name="t" required></label><label>Isi kenangan<textarea name="b" required></textarea></label><div class="grid2"><label>Tanggal<input name="d" type="date" value="${t}"></label><label>Buka Time Capsule<input name="u" type="date"></label></div><button>Masukkan ke Toples</button></form></div>
+  <div class="card">${j.entries.map(e=>{let locked=e.unlockDate&&e.unlockDate>t;return `<div class="item">${locked?`<strong>Terkunci sampai ${esc(e.unlockDate)}</strong>`:`<small>${esc(e.date)} ${e.isDemo?'· <span class="demo">Demo</span>':''}</small><h3>${esc(e.title)}</h3><p style="white-space:pre-wrap">${esc(e.body)}</p>`}<div class="actions"><button class="danger sm" onclick="delJarEntry('${j.id}','${e.id}')">Hapus</button></div></div>`}).join('')||'<p class="muted">Toples masih kosong.</p>'}</div>`}
+  return `<div class="row"><h1>Memory Jars</h1><button class="alt sm" onclick="go('more')">Kembali</button></div>
+  <div class="card"><form onsubmit="event.preventDefault();if(!this.n.value.trim())return;S.jars.push({id:uid('jar'),name:this.n.value.trim(),description:this.d.value,color:COLORS[0],entries:[]});commit()"><label>Nama toples baru<input name="n" required></label><label>Deskripsi<input name="d"></label><button class="sm">Buat Toples</button></form></div>
+  <div class="grid2">${S.jars.map(j=>`<button class="tile" onclick="jarId='${j.id}';render()"><strong>${esc(j.name)}</strong><span>${j.entries.length} kenangan</span></button>`).join('')}</div>`;
+}
+function jAdd(jid,f){let j=S.jars.find(x=>x.id===jid);if(!j)return;j.entries.unshift({id:uid('je'),title:f.t.value.trim(),body:f.b.value.trim(),date:f.d.value||today(),unlockDate:f.u.value||''});commit()}
+function delJarEntry(jid,eid){let j=S.jars.find(x=>x.id===jid);if(!j)return;j.entries=j.entries.filter(x=>x.id!==eid);commit()}
+function renderReports(){
+  let now=new Date(),s=cycleWin().start,e=cycleWin().end;
+  if(reportPeriod==='week'){let d=new Date(s);d.setDate(d.getDate()-((d.getDay()+6)%7));s=+d;e=s+7*86400000}
+  if(reportPeriod==='month'){s=+new Date(now.getFullYear(),now.getMonth(),1);e=+new Date(now.getFullYear(),now.getMonth()+1,1)}
+  if(reportPeriod==='year'){s=+new Date(now.getFullYear(),0,1);e=+new Date(now.getFullYear()+1,0,1)}
+  let byM={},tot=0,sl=0,sk=0,ex=0;
+  for(let a of S.sessions){let o=netOverlap(a,s,e);if(o>0){byM[a.modeName]=(byM[a.modeName]||0)+o;tot+=o;if(a.modeId==='sleep')sl+=o;if(a.modeId==='skill')sk+=o;if(a.modeId==='exercise')ex+=o}}
+  let m=moneyStats();
+  return `<h1>Reports & Life Recap</h1>
+  <div class="seg" style="margin:12px 0">${[['today','Hari ini'],['week','Minggu ini'],['month','Bulan ini'],['year','Tahun ini']].map(([id,lb])=>`<button class="${reportPeriod===id?'active':''}" onclick="reportPeriod='${id}';render()">${lb}</button>`).join('')}</div>
+  <div class="grid2"><div class="card" style="margin:0"><small>Total tercatat</small><h2>${fmtShort(tot)}</h2></div><div class="card" style="margin:0"><small>Tidur</small><h2>${fmtShort(sl)}</h2></div><div class="card" style="margin:0"><small>Belajar skill</small><h2>${fmtShort(sk)}</h2></div><div class="card" style="margin:0"><small>Olahraga</small><h2>${fmtShort(ex)}</h2></div></div>
+  <div class="card"><h3>Distribusi Waktu</h3>${Object.entries(byM).map(([k,v])=>`<div class="item row"><span>${esc(k)}</span><strong>${fmtShort(v)}</strong></div>`).join('')||'<p class="muted">Belum ada sesi pada periode ini.</p>'}</div>
+  <div class="card"><h3>Ringkasan Lain</h3><p>${S.tasks.filter(t=>t.done).length} tugas selesai · ${S.notes.length} jurnal · Masuk ${fmtRp(m.inc,S.settings.currency)} · Keluar ${fmtRp(m.exp,S.settings.currency)}</p></div>`;
+}
+function renderMore(){
+  const items=[['tasks','Task Center','Tugas permanen & sementara'],['skills','Skills','Pengembangan kemampuan'],['jars','Memory Jars','Toples kenangan & Time Capsule'],['money','Money & Piggy Bank','Keuangan & celengan'],['habits','Habits','Pelacak kebiasaan'],['goals','Goals','Tujuan & milestone'],['projects','Projects','Manajemen proyek'],['mood','Mood & Energy','Suasana hati & energi'],['profile','Profile','Biodata pribadi'],['settings','Settings & Backup','Tema, wallpaper, ekspor']];
+  return `<h1>More</h1><div class="grid2" style="margin-top:14px">${items.map(([p,t,d])=>`<button class="tile" onclick="go('${p}')"><strong>${t}</strong><span>${d}</span></button>`).join('')}</div>`;
+}
+function renderSimpleList(key,title){
+  let list=S[key]||[];
+  return `<div class="row"><h1>${title}</h1><button class="alt sm" onclick="go('more')">Kembali</button></div>
+  <div class="card"><form onsubmit="event.preventDefault();if(!this.t.value.trim())return;S['${key}'].unshift({id:uid('${key}'),name:this.t.value.trim(),title:this.t.value.trim(),description:this.d.value,notes:this.d.value,days:[],progress:0,status:'Active'});commit()"><label>Nama / Judul<input name="t" required></label><label>Catatan<input name="d"></label><button class="sm">Tambah</button></form></div>
+  <div class="card">${list.map(x=>`<div class="item row"><div><strong>${esc(x.name||x.title)}</strong><br><small>${esc(x.description||x.notes||'')} ${x.isDemo?'· <span class="demo">Demo</span>':''}</small></div><div class="actions">${key==='habits'?`<button class="sm alt" onclick="toggleHabit('${x.id}')">${(x.days||[]).includes(today())?'Selesai ✓':'Tandai'}</button>`:''}${key==='skills'?`<button class="sm" onclick="startMode('skill','Belajar ${esc(x.name||x.title)}','${x.id}');go('time')">Belajar</button>`:''}<button class="danger sm" onclick="delItem('${key}','${x.id}')">Hapus</button></div></div>`).join('')||'<p class="muted">Belum ada data.</p>'}</div>`;
+}
+function toggleHabit(id){let h=S.habits.find(x=>x.id===id);if(!h)return;h.days=h.days||[];let d=today();h.days=h.days.includes(d)?h.days.filter(x=>x!==d):[...h.days,d];commit()}
+function renderMood(){
+  return `<div class="row"><h1>Mood & Energy</h1><button class="alt sm" onclick="go('more')">Kembali</button></div>
+  <div class="card"><form onsubmit="event.preventDefault();S.moods.unshift({id:uid('md'),date:today(),time:nowTime(),mood:+this.m.value,energy:+this.e.value,focus:+this.f.value,sleepQuality:+this.s.value,note:this.n.value});commit()">
+  <div class="grid2"><label>Mood (1-5)<input name="m" type="number" min="1" max="5" value="4"></label><label>Energi (1-5)<input name="e" type="number" min="1" max="5" value="4"></label><label>Fokus (1-5)<input name="f" type="number" min="1" max="5" value="3"></label><label>Tidur (1-5)<input name="s" type="number" min="1" max="5" value="4"></label></div><label>Catatan<input name="n"></label><button>Simpan</button></form></div>
+  <div class="card">${S.moods.map(m=>`<div class="item row"><div><small>${esc(m.date)} · ${esc(m.time)} ${m.isDemo?'· <span class="demo">Demo</span>':''}</small><br><strong>Mood ${m.mood}/5 · Energi ${m.energy}/5 · Fokus ${m.focus}/5 · Tidur ${m.sleepQuality}/5</strong><p class="muted">${esc(m.note)}</p></div><button class="danger sm" onclick="delItem('moods','${m.id}')">Hapus</button></div>`).join('')||'<p class="muted">Belum ada catatan mood.</p>'}</div>`;
+}
+function renderProfile(){
+  let p=S.profile;
+  return `<div class="row"><h1>Profile & Biodata</h1><button class="alt sm" onclick="go('more')">Kembali</button></div>
+  <div class="card"><form onsubmit="event.preventDefault();S.profile=Object.fromEntries(new FormData(this));toast('Biodata disimpan.');commit()">
+  <div class="grid2"><label>Nama lengkap<input name="fullName" value="${esc(p.fullName)}"></label><label>Nama panggilan<input name="nickname" value="${esc(p.nickname)}"></label><label>Tanggal lahir<input name="birthDate" type="date" value="${esc(p.birthDate)}"></label><label>Kota<input name="city" value="${esc(p.city)}"></label><label>Email<input name="email" type="email" value="${esc(p.email)}"></label><label>Sekolah / Institusi<input name="school" value="${esc(p.school)}"></label><label>Kelas<input name="className" value="${esc(p.className)}"></label><label>Hobi<input name="hobbies" value="${esc(p.hobbies)}"></label></div>
+  <label>Tentang saya<textarea name="bio">${esc(p.bio)}</textarea></label><button>Simpan Biodata</button></form></div>`;
+}
+function renderSettings(){
+  let hasOld=!!localStorage.getItem(OLD_KEY);
+  return `<div class="row"><h1>Settings & Data</h1><button class="alt sm" onclick="go('more')">Kembali</button></div>
+  <div class="card"><h3>Tampilan & Wallpaper</h3>
+    <div class="actions"><button class="${S.settings.theme==='light'?'':'alt'} sm" onclick="S.settings.theme='light';commit()">Light Mode</button><button class="${S.settings.theme==='dark'?'':'alt'} sm" onclick="S.settings.theme='dark';commit()">Dark Mode</button></div>
+    <div class="actions" style="margin-top:10px">${COLORS.map(c=>`<button type="button" style="background:${c};width:34px;height:34px;min-height:34px;padding:0;border-radius:99px" onclick="S.settings.accent='${c}';commit()"></button>`).join('')}</div>
+    <label style="margin-top:12px">Upload wallpaper galeri (IndexedDB)<input type="file" accept="image/*" onchange="uploadWall(this.files[0])"></label>
+    <div class="actions"><button class="alt sm" onclick="clearWall()">Hapus Wallpaper</button></div>
+  </div>
+  <div class="card"><h3>Backup, Restore & Demo</h3>
+    <div class="actions"><button onclick="downloadBackup()">Ekspor Backup JSON</button><label class="alt" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:14px;cursor:pointer;margin:0;min-height:44px;background:var(--muted);border:1px solid var(--line)">Impor Backup JSON<input type="file" accept="application/json" style="display:none" onchange="restoreBackup(this.files[0])"></label></div>
+    ${hasOld?`<div class="actions" style="margin-top:10px"><button class="alt sm" onclick="migrateOld()">Migrasi dari myLiFEOS 1.0.0</button></div>`:''}
+    <div class="actions" style="margin-top:10px"><button class="alt sm" onclick="stripDemo()">Hapus Semua Data Demo</button><button class="danger sm" onclick="if(confirm('Reset semua data?')){S=seed(false);commit()}">Reset Semua Data</button></div>
+  </div>`;
+}
+async function uploadWall(file){if(!file)return;try{let u=await compress(file,1600,.82);await putMedia('custom_wallpaper',u);wallUrl=u;S.settings.hasWall=true;toast('Wallpaper disimpan.');commit()}catch(e){toast('Gagal menyimpan wallpaper.')}}
+async function clearWall(){await delMedia('custom_wallpaper');wallUrl=null;S.settings.hasWall=false;commit()}
+function downloadBackup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'myLiFEOS',version:2,state:S})],{type:'application/json'}));a.download='myLiFEOS-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+async function restoreBackup(file){if(!file)return;try{let p=JSON.parse(await file.text());let d=p.state||p;if(!Array.isArray(d.allocations)||!Array.isArray(d.tasks))throw Error();if(confirm('Ganti seluruh data dengan backup ini?')){S={...seed(false),...d};toast('Backup dipulihkan.');commit()}}catch(e){toast('Backup tidak valid.')}}
+function stripDemo(){for(let k of['sessions','tasks','notes','skills','transactions','piggyBanks','habits','goals','projects','moods'])S[k]=(S[k]||[]).filter(x=>!x.isDemo);S.jars.forEach(j=>j.entries=j.entries.filter(e=>!e.isDemo));S.settings.demoDeleted=true;toast('Data demo dihapus.');commit()}
+function migrateOld(){try{let o=JSON.parse(localStorage.getItem(OLD_KEY));if(!o)return;(o.tasks||[]).forEach(t=>S.tasks.push({id:uid('v1t'),title:t.title,type:'Temporary',modeId:'skill',priority:'Medium',done:!!t.done,archived:false,completionHistory:[]}));(o.notes||[]).forEach(n=>S.notes.push({id:uid('v1n'),title:n.title,date:n.date||today(),body:n.body,category:'Harian'}));toast('Migrasi v1 selesai.');commit()}catch(e){toast('Gagal migrasi v1.')}}
+function render(){
+  applyTheme();
+  let app=document.getElementById('app');
+  if(page==='home')app.innerHTML=renderHome();
+  else if(page==='time')app.innerHTML=renderTime();
+  else if(page==='tasks')app.innerHTML=renderTasks();
+  else if(page==='journal')app.innerHTML=renderJournal();
+  else if(page==='money')app.innerHTML=renderMoney();
+  else if(page==='jars')app.innerHTML=renderJars();
+  else if(page==='reports')app.innerHTML=renderReports();
+  else if(page==='skills')app.innerHTML=renderSimpleList('skills','Skill Development');
+  else if(page==='habits')app.innerHTML=renderSimpleList('habits','Habit Tracker');
+  else if(page==='goals')app.innerHTML=renderSimpleList('goals','Goal Center');
+  else if(page==='projects')app.innerHTML=renderSimpleList('projects','Project Center');
+  else if(page==='mood')app.innerHTML=renderMood();
+  else if(page==='profile')app.innerHTML=renderProfile();
+  else if(page==='settings')app.innerHTML=renderSettings();
+  else app.innerHTML=renderMore();
+  let activeNav=['home','time','journal','reports','more'].includes(page)?page:'more';
+  const navItems=[
+    ['home','Home','<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
+    ['time','Time','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+    ['journal','Journal','<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 7h8M8 11h8"/>'],
+    ['reports','Reports','<path d="M4 20h16M7 16v-5M12 16V8M17 16v-8"/>'],
+    ['more','More','<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>']
+  ];
+  document.getElementById('nav').innerHTML=navItems.map(([id,lb,svg])=>`<button class="${activeNav===id?'active':''}" onclick="go('${id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>${lb}</button>`).join('');
+  tick();
+}
+(async()=>{rollover();if(S.settings.hasWall)wallUrl=await getMedia('custom_wallpaper');if(S.settings.hasAvatar)avatarUrl=await getMedia('profile_avatar');save();render();setInterval(tick,1000)})();
+</script>
+</body>
+</html>

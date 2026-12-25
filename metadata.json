@@ -1,0 +1,6 @@
+{
+  "name": "myLiFEOS 2.0",
+  "description": "Personal Life Operating System: 24-hour life clock, sleep tracker, activity modes, tasks, journal, memory jars, skill development, money manager, digital piggy banks, and offline-first analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
